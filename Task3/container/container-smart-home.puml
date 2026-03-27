@@ -1,0 +1,49 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title PropDevelopment — C4 Container с интеграцией сервисов "Умный дом"
+
+LAYOUT_WITH_LEGEND()
+
+Person(owner, "Собственник", "Пользователь мобильного приложения")
+Person(admin, "Сотрудник/оператор", "Настраивает правила доступа, если это предусмотрено бизнес-процессом")
+
+System_Boundary(prop, "PropDevelopment") {
+
+  Container(ownerMobile, "Витрина сервисов для собственников", "Mobile App / Web", "Мобильное приложение собственника")
+
+  Container(tenantCore, "tenant-core-app", "Java, Spring Boot", "Основной сервис услуг для собственников")
+  ContainerDb(tenantDb, "tenant-core-db", "PostgreSQL", "Данные услуг ЖКУ и пользовательских операций")
+
+  Container(tenantCrm, "CRM", "Java, Spring Boot", "Управление данными о собственниках")
+  ContainerDb(tenantCrmDb, "crm-tenant-db", "PostgreSQL", "Данные CRM по собственникам")
+
+  Container(authService, "auth-service-1", "Backend service", "Аутентификация и выпуск токенов")
+  ContainerDb(authDb, "auth-db-1", "PostgreSQL", "Учётные данные и данные аутентификации")
+
+  Container(smartHomeIntegration, "smart-home-integration-service", "Java / Spring Boot", "Интеграционный слой для сервисов умного дома, контроль доступа, аудит, нормализация API партнёра")
+  ContainerDb(smartHomeDb, "smart-home-db", "PostgreSQL", "Связки устройств, разрешений, журнал операций, кэш статусов и идемпотентность запросов")
+}
+
+System_Ext(partnerPlatform, "Smart Home Platform", "Внешняя платформа партнёра")
+System_Ext(intercomSystem, "Интеллектуальный домофон", "Внешнее устройство/система")
+System_Ext(barrierSystem, "Интеллектуальный шлагбаум", "Внешнее устройство/система")
+
+Rel(owner, ownerMobile, "Использует", "HTTPS")
+Rel(admin, tenantCore, "Управляет данными/настройками", "HTTPS / Internal access")
+
+Rel(ownerMobile, authService, "Аутентификация", "HTTPS")
+Rel(ownerMobile, tenantCore, "Просмотр статусов, управление функциями", "HTTPS / REST")
+Rel(tenantCore, tenantDb, "Чтение/запись", "JDBC")
+Rel(tenantCore, tenantCrm, "Получение данных собственника", "REST/gRPC")
+Rel(tenantCrm, tenantCrmDb, "Чтение/запись", "JDBC")
+
+Rel(tenantCore, smartHomeIntegration, "Команды и запросы по smart home", "REST/gRPC")
+Rel(smartHomeIntegration, smartHomeDb, "Чтение/запись", "JDBC")
+Rel(smartHomeIntegration, partnerPlatform, "Защищённая интеграция API", "HTTPS / mTLS / OAuth 2.0")
+Rel(partnerPlatform, intercomSystem, "Управляет и получает события", "Vendor protocol")
+Rel(partnerPlatform, barrierSystem, "Управляет и получает события", "Vendor protocol")
+
+Rel(authService, authDb, "Чтение/запись", "JDBC")
+
+@enduml
