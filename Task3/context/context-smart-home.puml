@@ -1,0 +1,20 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title PropDevelopment — C4 Context для интеграции сервисов "Умный дом"
+
+LAYOUT_WITH_LEGEND()
+
+Person(owner, "Собственник", "Использует мобильное приложение для управления сервисами ЖК и новыми функциями умного дома")
+
+System(propApp, "Платформа сервисов для собственников PropDevelopment", "Предоставляет собственникам доступ к услугам ЖКУ, информации по дому, оплате и функциям умного дома")
+System_Ext(partnerPlatform, "Внешняя платформа партнёра Smart Home", "Управляет устройствами умного дома, событиями, правилами доступа, биометрией и распознаванием номеров")
+System_Ext(intercomSystem, "Интеллектуальный домофон", "Открытие двери, видеодомофония, распознавание лиц")
+System_Ext(barrierSystem, "Интеллектуальный шлагбаум", "Управление шлагбаумом, распознавание автомобильных номеров")
+
+Rel(owner, propApp, "Использует", "HTTPS / Mobile App")
+Rel(propApp, partnerPlatform, "Передаёт команды, получает статусы и события", "Protected API")
+Rel(partnerPlatform, intercomSystem, "Управляет устройствами и получает события", "Vendor protocol / API")
+Rel(partnerPlatform, barrierSystem, "Управляет устройствами и получает события", "Vendor protocol / API")
+
+@enduml
